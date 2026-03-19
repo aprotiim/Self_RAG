@@ -158,3 +158,103 @@ flowchart TD
 
     I --> L[No Answer Found]
     L --> K
+```
+
+## ⚙️ How the System Works
+
+### Step 1: Decide Retrieval
+- The system first evaluates the query.
+- If the question is simple (e.g., factual or common knowledge) → **generate answer directly**
+- If external knowledge is needed → **trigger retrieval**
+
+---
+
+### Step 2: Retrieve + Filter
+- Retrieve candidate documents from the vector database
+- Evaluate each document using `is_relevant`
+- If documents are **not relevant**:
+  - Rewrite the query
+  - Perform retrieval again
+
+---
+
+### Step 3: Generate from Context
+- Use the filtered, relevant documents
+- Generate an answer grounded in retrieved context
+
+---
+
+### Step 4: Grounding Check (`is_supported`)
+- Verify whether the generated answer is **fully supported** by retrieved documents
+- If **not supported (hallucination detected)**:
+  - Revise the answer
+  - Re-evaluate grounding
+
+---
+
+### Step 5: Usefulness Check (`is_useful`)
+- Check if the answer actually **addresses the user’s question**
+- If the answer is incomplete or irrelevant:
+  - Rewrite the query
+  - Restart retrieval
+
+---
+
+### Step 6: Iterate or Exit
+- Repeat the loop until:
+  - ✅ Answer is grounded (no hallucination)
+  - ✅ Answer is useful (solves the query)
+- If no valid answer is found after iterations:
+  - Return **"No Answer Found"**
+## 🛠️ Tech Stack
+
+- Python  
+- LangChain / LangGraph  
+- Vector DB (FAISS / Chroma)  
+- LLM APIs (OpenAI / Groq / Local models)  
+
+---
+
+## 📈 Key Improvements Over Standard RAG
+
+| Capability | Standard RAG | Self-RAG |
+|-----------|-------------|----------|
+| Retrieval Control | ❌ Always retrieves | ✅ Conditional |
+| Relevance Filtering | ❌ None | ✅ Yes |
+| Hallucination Check | ❌ No | ✅ Yes |
+| Answer Validation | ❌ No | ✅ Yes |
+| Iterative Refinement | ❌ No | ✅ Yes |
+
+---
+
+## 🧠 Key Insight
+
+> **RAG is not enough.  
+You need a system that can reason about its own reasoning.**
+
+This project demonstrates how adding:
+
+- decision-making  
+- evaluation  
+- feedback loops  
+
+turns a static pipeline into an **agentic AI system**.
+
+---
+
+## 🚀 Future Work
+
+- Multi-hop reasoning  
+- Web + real-time retrieval  
+- Evaluation metrics dashboard  
+- Memory (multi-turn conversations)  
+- Fully autonomous agents  
+
+---
+
+## 📌 Summary
+
+- Identified **4 core failures of RAG**  
+- Designed a system to explicitly address each  
+- Built a **self-reflective, iterative RAG pipeline**  
+- Reduced hallucination and improved answer quality                                                                                      
